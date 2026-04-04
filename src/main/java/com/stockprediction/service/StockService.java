@@ -42,4 +42,26 @@ public class StockService {
         logger.info("Successfully added new stock record for stock: {} on date: {}", stock.getName(), record.getDate());
         return stock;
     }
+
+    @Transactional
+    public Stock saveStock(Stock stock) {
+        logger.info("Saving new stock into NeonDB: {}", stock.getName());
+        
+        // Map the owner side of bidirectional associations for any incoming linked records
+        if (stock.getRecords() != null) {
+            stock.getRecords().forEach(record -> record.setStock(stock));
+        }
+        if (stock.getPredictions() != null) {
+            stock.getPredictions().forEach(prediction -> prediction.setStock(stock));
+        }
+
+        try {
+            Stock savedStock = stockRepository.save(stock);
+            logger.info("Successfully persisted stock {} with id {} to NeonDB", savedStock.getName(), savedStock.getId());
+            return savedStock;
+        } catch (Exception e) {
+            logger.error("Failed to save stock {} to NeonDB", stock.getName(), e);
+            throw new RuntimeException("Database save failed", e);
+        }
+    }
 }
