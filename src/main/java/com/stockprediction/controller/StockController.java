@@ -34,12 +34,13 @@ public class StockController {
 
     @PostMapping
     public ResponseEntity<Stock> addStockData(@RequestBody Stock stock) {
-        logger.info("Received POST request to /api/stocks to add new stock: {}", stock != null ? stock.getName() : "null");
+        logger.info("[BACKEND LOG] Request received at /api/stocks - Payload: {}", stock);
         try {
             Stock saved = stockService.saveStock(stock);
+            logger.info("[BACKEND LOG] Response success: Saved Stock '{}'", saved.getName());
             return ResponseEntity.ok(saved);
         } catch (RuntimeException e) {
-            logger.error("Error saving new stock from API endpoint", e);
+            logger.error("[BACKEND LOG] Response failure: Error saving stock", e);
             return ResponseEntity.badRequest().build();
         }
     }
