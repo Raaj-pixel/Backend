@@ -6,6 +6,9 @@ import com.stockprediction.model.Stock;
 import com.stockprediction.repository.StockRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -15,9 +18,12 @@ import java.util.Optional;
 @Service
 public class PredictionService {
 
+    private static final Logger logger = LoggerFactory.getLogger(PredictionService.class);
+
     @Autowired
     private StockRepository stockRepository;
 
+    @Transactional
     public Prediction predictNextPrice(String stockName) {
         Optional<Stock> stockOpt = stockRepository.findByName(stockName);
         if (stockOpt.isEmpty()) {
@@ -48,8 +54,13 @@ public class PredictionService {
         prediction.setPredictedPrice(avg);
         prediction.setPredictedDate(lastDate.plusDays(1));
         
+        // Critical Fix: Map the owner side of the bidirectional association
+        prediction.setStock(stock);
+        
         stock.getPredictions().add(prediction);
         stockRepository.save(stock);
+        
+        logger.info("Successfully saved new prediction for stock: {} at predicted price: {}", stock.getName(), prediction.getPredictedPrice());
         
         List<Prediction> preds = stock.getPredictions();
         return preds.get(preds.size() - 1);

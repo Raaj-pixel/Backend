@@ -1,6 +1,7 @@
 package com.stockprediction.controller;
 
 import com.stockprediction.model.Stock;
+import com.stockprediction.model.StockRecord;
 import com.stockprediction.service.StockService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -25,5 +26,14 @@ public class StockController {
         return stockService.getStockHistory(name)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/{name}/history")
+    public ResponseEntity<Stock> addStockRecord(@PathVariable String name, @RequestBody StockRecord record) {
+        try {
+            return ResponseEntity.ok(stockService.saveRecord(name, record));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 }
